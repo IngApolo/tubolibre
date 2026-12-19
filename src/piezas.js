@@ -1,7 +1,10 @@
 // Materiales y piezas básicas: tubos de vidrio, agua, uniones y la "Y" del logo
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
+// En celular: menos puntos y sombras más livianas
+export const ligero = matchMedia('(max-width:820px),(pointer:coarse)').matches;
 export const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const suave = x => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -60,6 +63,13 @@ export const malla = (g, m, p, o = {}) => {
 export const caja = (w, h, d, m, p, r = .04) => malla(new RoundedBoxGeometry(w, h, d, 3, r), m, p);
 export const cil = (r1, r2, h, m, p, s = 40) => malla(new THREE.CylinderGeometry(r1, r2, h, s), m, p);
 
+// Une las mallas fijas de un grupo que comparten material: menos trabajo por cuadro
+export function fundir(g) {
+  const por = new Map();
+  g.children.forEach(m => { m.updateMatrix(); por.set(m.material, [...(por.get(m.material) || []), m.geometry.clone().applyMatrix4(m.matrix)]); });
+  g.clear(); por.forEach((geos, mat) => g.add(malla(mergeGeometries(geos), mat)));
+}
+
 // Recorrido de rectas con codos redondeados
 export class Ruta extends THREE.CurvePath {
   constructor(pts, r = .38) {
@@ -75,7 +85,7 @@ export class Ruta extends THREE.CurvePath {
   }
 }
 export const tubo = (ruta, r, mat, lados = 28) => {
-  const m = new THREE.Mesh(new THREE.TubeGeometry(ruta, Math.ceil(ruta.getLength() * 14), r, lados), mat);
+  const m = new THREE.Mesh(new THREE.TubeGeometry(ruta, Math.ceil(ruta.getLength() * (ligero ? 9 : 14)), r, lados), mat);
   m.frustumCulled = false; return m;
 };
 export const anillo = (ruta, u, r, h = .2, mat = M.marino) => {
@@ -105,7 +115,7 @@ export function piezaLogo() {
       const a = i / 8 * 6.283, x = Math.cos(a) * .76, z = Math.sin(a) * .76;
       b.add(cil(.065, .065, .12, M.perno, V(x, .42, z), 6), cil(.065, .065, .12, M.perno, V(x, -.15, z), 6));
     }
-    g.add(b); return b;
+    fundir(b); g.add(b); return b;
   };
   const der = brida(V(1.75, .75), -Math.PI / 2), izq = brida(V(-1.75, .75), Math.PI / 2), aba = brida(V(0, -1.75), Math.PI);
   const P2 = (x, y) => new THREE.Vector2(x, y);
@@ -131,7 +141,7 @@ export function piezaLogo() {
 
 /* Ola que rodea la pieza, como en el logo */
 export function ola() {
-  const N = 220, K = 16, pos = new Float32Array((N + 1) * (K + 1) * 3), idx = [];
+  const N = ligero ? 96 : 220, K = ligero ? 9 : 16, pos = new Float32Array((N + 1) * (K + 1) * 3), idx = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const a = i * (K + 1) + j, b = a + K + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx);
   const mat = M.agua.clone(); mat.side = THREE.DoubleSide;
@@ -139,16 +149,19 @@ export function ola() {
   const gotas = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), M.agua, 46); gotas.frustumCulled = false;
   const dat = Array.from({ length: 46 }, () => [azar() * 6.28, 1.25 + azar() * 1.3, azar() * 2 - 1, .02 + azar() ** 3 * .11, .5 + azar()]);
   const o = new THREE.Object3D(), g = new THREE.Group(); g.add(m, gotas);
+  let ultimo = -1;
   g.mover = t => {
+    if (ligero && t - ultimo < .03 && t >= ultimo) return; // la ola va a 30 cuadros en celular
+    ultimo = t;
     for (let i = 0; i <= N; i++) {
       const f = i / N, a = f * 6.9 - t * .55, R = 1.32 + .13 * Math.sin(a * 3 - t * 1.6);
       const x = Math.cos(a) * R, y = -.62 + .3 * Math.sin(a - .5) + .13 * Math.sin(a * 4 - t * 2.2), z = Math.sin(a) * R * .95;
-      const punta = Math.max(0, Math.sin(Math.PI * f)) ** .55;
+      const ca = Math.cos(a), sa = Math.sin(a), punta = Math.max(0, Math.sin(Math.PI * f)) ** .55;
       const alto = punta * (.3 + .1 * Math.sin(a * 5 - t * 3)), ancho = punta * (.12 + .03 * Math.sin(a * 7 + t * 2));
       for (let j = 0; j <= K; j++) {
         const b = j / K * 6.2832, cb = Math.cos(b) * ancho * (1 + .25 * Math.sin(b * 2 + a * 6 - t * 2)), sb = Math.sin(b) * alto;
         const rizo = cb + Math.max(0, Math.sin(b)) ** 3 * .2 * punta;
-        pos.set([x + Math.cos(a) * rizo, y + sb + f * .25, z + Math.sin(a) * rizo], (i * (K + 1) + j) * 3);
+        const q = (i * (K + 1) + j) * 3; pos[q] = x + ca * rizo; pos[q + 1] = y + sb + f * .25; pos[q + 2] = z + sa * rizo;
       }
     }
     geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();

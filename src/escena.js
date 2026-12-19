@@ -1,13 +1,13 @@
 // La cámara baja en espiral por la bajante de la casa, al ritmo del scroll
 import * as THREE from 'three';
-import { V, M, clamp, suave, tramo, mix, cil, anillo, tuboVidrio, piezaLogo, ola, reloj } from './piezas.js';
+import { ligero, V, M, clamp, suave, tramo, mix, cil, anillo, tuboVidrio, piezaLogo, ola, reloj } from './piezas.js';
 import { terraza, bano, cocina, revision } from './pisos.js';
 import { sonda, boquilla, camara } from './herramientas.js';
 
 const Y_HEROE = 10, PISOS = [2, -5, -12, -19], GIRO = Math.PI / 2;
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function iniciar() {
+export async function iniciar() {
   const lienzo = document.getElementById('escena');
   const r = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: 'high-performance' });
   r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05;
@@ -24,7 +24,7 @@ export function iniciar() {
   foco('#ffffff', 5, 3, 6, V(5, 3, 8)); foco('#ff7a20', 1.2, 14, 14, V(0, -9, 0)); foco('#9fdcff', 5, 5, 4, V(-3, 2, -9));
   esc.environment = new THREE.PMREMGenerator(r).fromScene(est, .03).texture; esc.environmentIntensity = .75;
 
-  const sol = new THREE.DirectionalLight('#fff3e6', 2.4); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); sol.shadow.bias = -.0006; sol.shadow.normalBias = .03;
+  const sol = new THREE.DirectionalLight('#fff3e6', 2.4); sol.castShadow = true; sol.shadow.mapSize.setScalar(ligero ? 512 : 1024); sol.shadow.bias = -.0006; sol.shadow.normalBias = .03;
   Object.assign(sol.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 40 }); sol.shadow.camera.updateProjectionMatrix(); esc.add(sol, sol.target);
 
   const pieza = piezaLogo(), agua = ola(), heroe = new THREE.Group(); heroe.add(pieza.g, agua); heroe.position.y = Y_HEROE; esc.add(heroe);
@@ -35,15 +35,16 @@ export function iniciar() {
   baj.add(anillo(bajante.ruta, .999, .52, .25));
   for (let y = Y_HEROE - 2.6; y > yFin + 1; y -= 3.5) if (!PISOS.some(p => Math.abs(y - (p - 2.9)) < 1)) baj.add(cil(.5, .5, .22, M.marino, V(0, y), 48));
 
-  const niveles = [], pendientes = [terraza, bano, cocina, revision].map((hacer, i) => () => {
-    const g = new THREE.Group(); g.rotation.y = GIRO * (i + 1); niveles.push({ g, mover: hacer(g, PISOS[i]) }); esc.add(g);
+  const niveles = [], pendientes = [terraza, bano, cocina, revision].map((hacer, i) => async () => {
+    const g = new THREE.Group(); g.rotation.y = GIRO * (i + 1); const mover = hacer(g, PISOS[i]);
+    await r.compileAsync(g, cam, esc); niveles.push({ g, mover }); esc.add(g);
   });
 
   // Herramientas: viven lejos de la casa y entran con su sección
   const X_TALLER = 80, taller = [];
   const armarTaller = () => {
     const tx = new THREE.TextureLoader().load('./img/tapado.webp'); tx.colorSpace = THREE.SRGBColorSpace;
-    return [sonda, boquilla, () => camara(tx)].map(hacer => () => { const h = hacer(); h.g.position.x = X_TALLER; h.g.visible = false; esc.add(h.g); taller.push(h); });
+    return [sonda, boquilla, () => camara(tx)].map(hacer => async () => { const h = hacer(); h.g.position.x = X_TALLER; await r.compileAsync(h.g, cam, esc); h.g.visible = false; esc.add(h.g); taller.push(h); });
   };
   // 0: la casa, 1: herramientas, 2: casa completa. El cambio ocurre con el 3D tapado
   const zona = t => t < 4.8 ? 0 : t < 7.8 ? 1 : 2;
@@ -54,7 +55,7 @@ export function iniciar() {
   const armar = () => {
     W = lienzo.clientWidth; H = lienzo.clientHeight;
     const vertical = W / H < 1 || W <= 820, ancho = vertical ? clamp(W / H, .4, 1) : 1, vh = innerHeight;
-    r.setPixelRatio(Math.min(devicePixelRatio, 1.7)); r.setSize(W, H, false); cam.aspect = W / H;
+    r.setPixelRatio(Math.min(devicePixelRatio, ligero ? 1.5 : 1.7)); r.setSize(W, H, false); cam.aspect = W / H;
     // marcas: posición de scroll -> tiempo. Paso i quieto de i a i+.6, traslado de i+.6 a i+1
     marcas = [];
     pasos.forEach((s, i) => {
@@ -104,6 +105,7 @@ export function iniciar() {
   let t = 0, antes = performance.now();
   const en = i => (Y_HEROE - 2 - (PISOS[i - 1] - 2.9)) / bajante.largo;
   const dibujar = ahora => {
+    if (ligero && ahora - antes < 30 && Math.abs(leer() - t) < .001) return; // quieto: 30 cuadros en celular
     const dt = Math.min(.05, (ahora - antes) / 1000); antes = ahora;
     if (!quieto) reloj.value += dt;
     const T = reloj.value, meta = leer();
@@ -149,7 +151,8 @@ export function iniciar() {
   armar(); t = leer();
   addEventListener('resize', armar); addEventListener('load', armar); document.fonts?.ready.then(armar);
   pendientes.push(...armarTaller());
-  const construir = () => { pendientes.shift()(); if (pendientes.length) setTimeout(construir, 60); };
-  setTimeout(construir, 60);
+  // los materiales se preparan en segundo plano antes de mostrar cada parte
+  await r.compileAsync(esc, cam);
   r.setAnimationLoop(dibujar); requestAnimationFrame(() => lienzo.classList.add('lista'));
+  for (const hacer of pendientes) { await new Promise(s => setTimeout(s, 60)); await hacer(); }
 }
