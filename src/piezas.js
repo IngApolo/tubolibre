@@ -16,6 +16,7 @@ export const M = {
   perno: fis('#9fc3da', { metalness: .9, roughness: .25 }),
   losa: fis('#f3f7f9', { roughness: .6 }),
   corte: fis('#16426c', { roughness: .7 }),
+  tierra: fis('#a4511f', { roughness: .95 }),
   loza: fis('#ffffff', { roughness: .12, clearcoat: 1, side: THREE.DoubleSide }),
   acero: fis('#c9d6de', { metalness: 1, roughness: .22, side: THREE.DoubleSide }),
   hormigon: fis('#b9c6cf', { roughness: .9 }),
@@ -119,7 +120,11 @@ export function piezaLogo() {
     return new THREE.Shape([...A, P2(.82 - e * .4, 1.16 + e * 1.6), P2(1.42 + e * 1.8, .77), P2(.82 - e * .4, .38 - e * 1.6), ...B]);
   };
   const flecha = (e, m, z) => malla(new THREE.ExtrudeGeometry(forma(e), { depth: .07, bevelSize: .025, bevelThickness: .03, bevelSegments: 4 }), m, V(0, 0, z));
-  const cara = new THREE.Group(); cara.add(flecha(.055, M.loza, .6), flecha(0, M.naranja, .68)); g.add(cara);
+  // canal celeste detrás de la flecha
+  const k = new THREE.CubicBezierCurve(P2(-.2, -1.3), P2(-.22, .3), P2(.1, .84), P2(1.72, .84)), sup = [], inf = [];
+  for (let i = 0; i <= 36; i++) { const p = k.getPoint(i / 36), t = k.getTangent(i / 36); sup.push(P2(p.x - t.y * .3, p.y + t.x * .3)); inf.unshift(P2(p.x + t.y * .3, p.y - t.x * .3)); }
+  const canal = malla(new THREE.ExtrudeGeometry(new THREE.Shape([...sup, ...inf]), { depth: .16, bevelSize: .03, bevelThickness: .03, bevelSegments: 4 }), M.agua, V(0, 0, .44));
+  const cara = new THREE.Group(); cara.add(canal, flecha(.055, M.loza, .6), flecha(0, M.naranja, .68)); g.add(cara);
   const dorso = cara.clone(); dorso.rotation.y = Math.PI; g.add(dorso);
   return { g, der, izq, aba };
 }

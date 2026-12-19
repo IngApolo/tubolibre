@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="184 40 618 546">
+<defs><g id="s">
+<path d="M228 70h62q9 12 10 30v155q-2 20-12 27h-54q-12-4-16-22-10-90-3-170 2-18 13-20z"/>
+<path d="M698 70h62q12 2 13 25 7 75-3 167-4 18-13 21h-57q-10-8-10-28V95q0-18 8-25z"/>
+<path d="M295 90h80q65 2 117 45 53-45 128-47h72v177h-42q-65 5-68 75v135H400V330q-5-62-55-65h-50z"/>
+<path d="M388 472h210v63q-8 20-105 22-97-2-105-22z"/>
+<path d="M365 310q-65 5-67 70 7 85 102 90 80 0 145-60 45-40 85-40 35 5 30 45 15-30 0-55-20-20-60-15 40-30 90-27-40-28-100-23-60 10-110 50-50 35-95 33-50-13-20-68z"/>
+<path d="M652 341q40-5 61 13 13 17 0 31-18 4-26-17-9-19-35-27z"/>
+</g></defs>
+<use xlink:href="#s" href="#s" fill="#fff" stroke="#fff" stroke-width="46" stroke-linejoin="round"/>
+<use xlink:href="#s" href="#s" fill="#0f2a47" stroke="#0f2a47" stroke-width="8" stroke-linejoin="round"/>
+<path fill="#1d4468" d="M300 106h72q60 4 106 45-38 36-52 86-28-30-82-28h-44zM520 345q0-70 60-108-40 50-36 100zM404 492h126v52q-80 0-126-14z"/>
+<path fill="#2f6b98" d="M238 84h42q-14 60-12 126h-41q-3-70 11-126zM712 84h40q10 60 8 126h-46q2-66-2-126z"/>
+<path fill="#4f93c4" d="M404 492h22v46q-16-3-22-10z"/>
+<g fill="none" stroke="#5aa5d8" stroke-width="6" stroke-linecap="round"><path d="M280 92q-20 88-2 172M704 92q16 88 2 172M400 488q95 20 188 0"/><path stroke="#4f93c4" stroke-width="13" d="M314 145h44q45 3 74 24"/></g>
+<path fill="#12c8f7" d="M422 375v-75q3-100 78-155 55-39 120-39h71v104h-45L470 375z"/>
+<path fill="none" stroke="#8ae8ff" stroke-width="13" stroke-linecap="round" d="M441 330q0-112 78-168 47-36 106-38h60"/>
+<path fill="#ff6a00" stroke="#0f2a47" stroke-width="11" stroke-linejoin="round" d="M474 360q0-146 112-183l-17-40 112 19-59 77-13-25q-106 34-110 152z"/>
+<path fill="#1b93cf" d="M363 313q-62 6-62 67 7 81 99 86 78 0 142-59 46-41 88-41 24 2 31 20-2-12-8-18-18-18-68-13 44-34 95-37-36-18-90-13-58 9-107 49-52 36-98 34-54-14-22-75z"/>
+<path fill="none" stroke="#12c8f7" stroke-width="24" stroke-linecap="round" d="M318 372q12 52 80 50 72-2 138-62 46-40 104-46"/>
+<path fill="none" stroke="#9beeff" stroke-width="8" stroke-linecap="round" d="M330 392q25 34 74 28 60-6 112-50M556 334q34-22 72-24"/>
+<path fill="none" stroke="#0f2a47" stroke-width="6" stroke-linecap="round" d="M372 452q84 2 150-58 48-42 92-46"/>
+<path fill="#2fbdf0" d="M668 346q24 0 40 13 8 12 2 21-12 0-17-16-7-14-25-18z"/>
+</svg>

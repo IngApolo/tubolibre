@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Render fijo del interior de un tubo: ?sucio=1 tapado, sin parámetro limpio. Lo usa pruebas/interior.mjs -->
+<style>body{margin:0}canvas{display:block}</style>
+<script type="module">
+import * as THREE from 'three';
+import { V, M, fis, azar, clamp, matAgua, malla } from '/src/piezas.js';
+const sucio = new URLSearchParams(location.search).has('sucio');
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(1600, 900); document.body.append(r.domElement);
+r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true;
+const e = new THREE.Scene(); e.background = new THREE.Color(sucio ? '#160b05' : '#e9faff');
+const c = new THREE.PerspectiveCamera(74, 16 / 9, .05, 60); c.position.set(0, .12, 0); c.lookAt(0, -.06, -10);
+const env = new THREE.Scene(); env.background = new THREE.Color(sucio ? '#2a1a10' : '#7fa9c0');
+const pl = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff').multiplyScalar(sucio ? 1.6 : 5), side: 2 })); pl.position.set(0, 5, 0); pl.lookAt(0, 0, 0); env.add(pl);
+e.environment = new THREE.PMREMGenerator(r).fromScene(env, .04).texture; e.environmentIntensity = sucio ? .35 : .55;
+const pared = fis(sucio ? '#a9b4b4' : '#d9e8ef', { side: THREE.BackSide, roughness: sucio ? .6 : .22, clearcoat: sucio ? .2 : 1 });
+const t = malla(new THREE.CylinderGeometry(1, 1, 26, 120, 1, true).rotateX(Math.PI / 2), pared, V(0, 0, -11)); e.add(t);
+for (let i = 0; i < 6; i++) e.add(malla(new THREE.TorusGeometry(1, .035, 14, 120), fis(sucio ? '#5d4632' : '#9fc0d0', { roughness: .4 }), V(0, 0, -1.6 - i * 3.2)));
+const foco = new THREE.PointLight('#fff2dc', sucio ? 7 : 6, 16, 1.6); foco.position.set(-.3, .45, .1); foco.castShadow = true; foco.shadow.mapSize.set(2048, 2048); foco.shadow.bias = -.004; e.add(foco);
+const fondo = new THREE.PointLight('#dff6ff', sucio ? 1 : 26, 18, 1.4); fondo.position.set(0, .1, -18); e.add(fondo);
+if (sucio) {
+  // costra de grasa: un tubo interior con relieve
+  const h = (x, y, z) => { const q = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return q - Math.floor(q); }, su = x => x * x * (3 - 2 * x), L = (p, q, t) => p + (q - p) * t;
+  const n3 = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), u = su(x - i), v = su(y - j), w = su(z - k), l = d => L(L(h(i, j, k + d), h(i + 1, j, k + d), u), L(h(i, j + 1, k + d), h(i + 1, j + 1, k + d), u), v); return L(l(0), l(1), w); };
+  const fbm = (x, y, z) => n3(x, y, z) * .5 + n3(x * 2.1, y * 2.1, z * 2.1) * .27 + n3(x * 4.3, y * 4.3, z * 4.3) * .14 + n3(x * 9, y * 9, z * 9) * .07 + n3(x * 19, y * 19, z * 19) * .03;
+  const A = 520, Z = 900, pos = [], col = [], idx = [], k1 = new THREE.Color('#2b170b'), k2 = new THREE.Color('#b08a55'), k3 = new THREE.Color('#6b4726');
+  for (let j = 0; j <= Z; j++) for (let i = 0; i <= A; i++) {
+    const an = (i % A) / A * 6.28318, z = -.35 - j / Z * 8, x = Math.cos(an), y = Math.sin(an), n = fbm(x * 2.2 + 9, y * 2.2 + 4, z * 1.5 + 30), m = fbm(x * 6 + 3, y * 6, z * 5);
+    const prof = clamp((-z - .5) / 3.6), gr = Math.max(-.02, (n - .40) * (1.1 + prof * 1.5) + prof * .36 + (y < 0 ? .10 : 0) * prof + (m - .5) * .10), R = 1.004 - Math.min(gr, .86);
+    pos.push(x * R, y * R, z); const c = k1.clone().lerp(k3, clamp((n - .3) * 2.2)).lerp(k2, clamp((m - .52) * 3.2)); col.push(c.r, c.g, c.b);
+  }
+  for (let j = 0; j < Z; j++) for (let i = 0; i < A; i++) { const a = j * (A + 1) + i, b = a + A + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  e.add(malla(g, fis('#fff', { vertexColors: true, side: 2, roughness: .48, clearcoat: .55, clearcoatRoughness: .35 })));
+  for (let i = 0; i < 46; i++) { // pelos
+    const a = azar() * 6.28, z = -1.4 - azar() * 4, p = [0, 1, 2, 3].map(k => V(Math.cos(a + k * .35) * (.95 - k * .13 * azar()), Math.sin(a + k * .35) * (.95 - k * .2 * azar()), z - k * .12));
+    e.add(malla(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 40, .005, 5), fis('#140a05', { roughness: .5 })));
+  }
+  const ag = malla(new THREE.PlaneGeometry(2, 24).rotateX(-Math.PI / 2), fis('#4a3a22', { roughness: .08, clearcoat: 1, transparent: true, opacity: .93 }), V(0, -.52, -11)); e.add(ag);
+} else {
+  const g = new THREE.PlaneGeometry(1.5, 24, 90, 900).rotateX(-Math.PI / 2), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, .012 * Math.sin(z * 7 + x * 5) + .009 * Math.sin(z * 17 - x * 11) + .012 * Math.sin(x * 9 + z * 2.3)); } g.computeVertexNormals();
+  e.add(malla(g, fis('#1fb6ea', { roughness: .04, clearcoat: 1, transparent: true, opacity: .9, emissive: '#0879b5', emissiveIntensity: .35 }), V(0, -.7, -11)));
+}
+r.render(e, c); document.title = 'listo';
+</script>

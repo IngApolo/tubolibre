@@ -133,7 +133,7 @@ export function cocina(g, y) {
 export function revision(g, y) {
   const f = y - 2.7;
   g.add(caja(1.15, .16, 3.4, M.hoja, V(.95, y - .08, -1), .05), caja(2.3, .16, 3.4, M.hoja, V(5.75, y - .08, -1), .05), caja(2.9, .16, .8, M.hoja, V(3.1, y - .08, -2.3), .05));
-  g.add(caja(1, 2.5, 1.9, M.corte, V(.95, y - 1.42, -1.7), .05), caja(2.2, 3.3, 1.9, M.corte, V(5.75, y - 1.8, -1.7), .05), caja(7, .6, 2.9, M.corte, V(3.3, f - .45, -1.2), .05));
+  g.add(caja(1, 2.5, 1.9, M.tierra, V(.95, y - 1.42, -1.7), .05), caja(2.2, 3.3, 1.9, M.tierra, V(5.75, y - 1.8, -1.7), .05), caja(7, .6, 2.9, M.tierra, V(3.3, f - .45, -1.2), .05));
   g.add(caja(.2, 2.6, 2.2, M.hormigon, V(1.65, y - 1.35, -.95)), caja(.2, 2.6, 2.2, M.hormigon, V(4.55, y - 1.35, -.95)),
     caja(3.1, 2.6, .2, M.hormigon, V(3.1, y - 1.35, -1.95)), caja(3.1, .2, 2.2, M.hormigon, V(3.1, f + .02, -.95)), caja(1.3, .28, 2, M.hormigon, V(2.4, f + .2, -1.35), .1));
   const tapa = new THREE.Group(); tapa.add(caja(2.9, .2, 2.1, M.hormigon), caja(2.96, .08, 2.16, M.naranja, V(0, -.1)));

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { V, M, clamp, suave, tramo, mix, cil, anillo, tuboVidrio, piezaLogo, ola, reloj } from './piezas.js';
 import { terraza, bano, cocina, revision } from './pisos.js';
+import { sonda, boquilla, camara } from './herramientas.js';
 
 const Y_HEROE = 10, PISOS = [2, -5, -12, -19], GIRO = Math.PI / 2;
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,6 +39,17 @@ export function iniciar() {
     const g = new THREE.Group(); g.rotation.y = GIRO * (i + 1); esc.add(g); return { g, mover: hacer(g, PISOS[i]) };
   });
 
+  // Herramientas: viven lejos de la casa y entran con su sección
+  const X_TALLER = 80, taller = [];
+  const armarTaller = () => {
+    const tx = new THREE.TextureLoader().load('./img/tapado.webp'); tx.colorSpace = THREE.SRGBColorSpace;
+    [sonda(), boquilla(), camara(tx)].forEach(h => { h.g.position.x = X_TALLER; h.g.visible = false; esc.add(h.g); taller.push(h); });
+  };
+  armarTaller();
+  // 0: la casa, 1: herramientas, 2: casa completa. El cambio ocurre con el 3D tapado
+  const zona = t => t < 4.8 ? 0 : t < 7.8 ? 1 : 2;
+  const tapas = [...document.querySelectorAll('.cuerpo')];
+
   const pasos = [...document.querySelectorAll('[data-paso]')];
   let W = 1, H = 1, marcas = [], cuadros = [];
   const armar = () => {
@@ -49,10 +61,14 @@ export function iniciar() {
     pasos.forEach((s, i) => {
       const a = s.getBoundingClientRect().top + scrollY, ultimo = i === pasos.length - 1;
       if (ultimo) marcas.push([Math.min(a, document.documentElement.scrollHeight - vh), i]);
-      else marcas.push([a, i], [a + Math.max(1, s.offsetHeight - vh), i + .6]);
+      else {
+        const fin = a + Math.max(1, s.offsetHeight - vh), sig = pasos[i + 1].getBoundingClientRect().top + scrollY;
+        marcas.push([a, i], [fin, i + .6]);
+        if (sig - fin - vh >= vh) marcas.push([fin + vh, i + .7], [sig - vh, i + .9]);
+      }
     });
     const dH = vertical ? 9.6 / ancho : 11.5, dN = vertical ? 11.2 / ancho : Math.max(14.2, 21 / (W / H));
-    const sx = vertical ? 0 : .19, sy = vertical ? .15 : 0, hy = vertical ? -.07 : -.1;
+    const sx = vertical ? 0 : .19, sy = vertical ? .15 : 0, hy = vertical ? -.035 : -.1;
     cuadros = [
       { t: 0, x: 0, y: Y_HEROE - .1, a: GIRO, az: -.28, el: .1, d: dH, sx: 0, sy: hy },
       { t: .6, x: 0, y: Y_HEROE - .4, a: GIRO, az: .3, el: .2, d: dH, sx: 0, sy: hy },
@@ -61,20 +77,25 @@ export function iniciar() {
       const a = GIRO * i, base = { x: i === 4 ? 3.1 : 2.7, y: PISOS[i - 1] + [-.75, -.1, -.1, -.75][i - 1], a, sx, sy };
       cuadros.push({ ...base, t: i, az: a - .42, el: .2, d: dN }, { ...base, t: i + .6, az: a + .36, el: .13, d: dN * .95 });
     }
-    cuadros.push({ t: 5, x: 0, y: -5.2, a: GIRO * 5, az: GIRO * 5 + .5, el: .2, d: vertical ? 92 : 68, sx: vertical ? 0 : .25, sy: vertical ? .24 : 0 });
+    for (let i = 5; i <= 7; i++) {
+      const b = { x: 0, ox: X_TALLER, y: 0, a: 0, az: 0, el: .17, d: vertical ? 11.5 / ancho : Math.max(12.5, 19 / (W / H)), sx, sy: vertical ? .13 : -.03 };
+      cuadros.push({ ...b, t: i }, { ...b, t: i + .6 });
+    }
+    cuadros.push({ t: 8, x: 0, y: -5.2, a: GIRO * 5, az: GIRO * 5 + .5, el: .2, d: vertical ? 92 : 68, sx: vertical ? 0 : .25, sy: vertical ? .24 : 0 });
   };
   const leer = () => {
     const y = scrollY; if (y <= marcas[0][0]) return 0;
     for (let i = 1; i < marcas.length; i++) if (y < marcas[i][0]) { const [a, ta] = marcas[i - 1], [b, tb] = marcas[i]; return mix(ta, tb, (y - a) / (b - a)); }
-    return 5;
+    return pasos.length - 1;
   };
   const centro = V(0, 0), dir = V(0, 0);
   const poner = t => {
+    t = [clamp(t, 0, 4.6), clamp(t, 5, 7.6), 8][zona(t)];
     let i = 0; while (i < cuadros.length - 2 && t >= cuadros[i + 1].t) i++;
     const A = cuadros[i], B = cuadros[i + 1], q = clamp((t - A.t) / (B.t - A.t)), e = i % 2 ? suave(q) : q, m = k => mix(A[k], B[k], e);
     // el foco gira alrededor de la bajante en vez de atravesarla
-    const a = m('a'), x = m('x'), az = m('az') + Math.sin(reloj.value * .3) * .8 * tramo(t, 4.8, 5), el = m('el');
-    centro.set(Math.cos(a) * x, m('y'), -Math.sin(a) * x);
+    const a = m('a'), x = m('x'), az = m('az') + Math.sin(reloj.value * .3) * .8 * (t === 8), el = m('el');
+    centro.set((A.ox || 0) * (t < 8) + Math.cos(a) * x, m('y'), -Math.sin(a) * x);
     dir.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
     cam.position.copy(centro).addScaledVector(dir, m('d')); cam.lookAt(centro);
     cam.setViewOffset(W, H, -m('sx') * W, m('sy') * H, W, H);
@@ -87,12 +108,23 @@ export function iniciar() {
     const dt = Math.min(.05, (ahora - antes) / 1000); antes = ahora;
     if (!quieto) reloj.value += dt;
     const T = reloj.value, meta = leer();
-    t = quieto || Math.abs(meta - t) > 3 ? meta : t + (meta - t) * (1 - Math.exp(-dt * 7));
-    poner(t);
+    t = quieto || zona(t) !== zona(meta) || Math.abs(meta - t) > 3 ? meta : t + (meta - t) * (1 - Math.exp(-dt * 7));
+    const vh = innerHeight;
+    if (tapas.some(e => { const b = e.getBoundingClientRect(); return b.top <= 0 && b.bottom >= vh; })) return;
+    poner(t); const z = zona(t);
+
+    // Cada herramienta sube con su sección y da una vuelta completa
+    taller.forEach((h, i) => {
+      const T0 = 5 + i, q = clamp((t - T0) / .6);
+      const s = t < T0 ? (t - T0) / (i ? .4 : .1) : t > T0 + .6 ? (t - T0 - .6) / (i < 2 ? .4 : .1) : 0;
+      h.g.visible = z === 1 && Math.abs(s) < 1.1; if (!h.g.visible) return;
+      h.g.position.y = s * .536 * cuadros[10].d; h.g.rotation.y = -.55 + q * Math.PI * 2 + Math.sin(T * .7) * .06; h.mover(T);
+    });
+    baj.visible = z !== 1;
 
     // La pieza da la vuelta completa, se abre y se vuelve a armar sobre el tubo
     const p = clamp(t / .6);
-    heroe.visible = t < 1.2 || t > 4.6;
+    heroe.visible = t < 1.2 || z === 2;
     if (heroe.visible) {
       const abre = Math.sin(Math.PI * clamp(p / .9)) * .75;
       heroe.rotation.y = suave(p) * Math.PI * 2 + Math.sin(T * .6) * .12 * (1 - p);
@@ -107,7 +139,7 @@ export function iniciar() {
     else if (t < 4) { const i = Math.floor(t); fin = mix(i ? en(i) : 0, i === 3 ? 1 : en(i + 1), tramo(t - i, .6, 1)); }
     bajante.fin = fin;
     niveles.forEach((n, i) => {
-      n.g.visible = t > 4.6 || Math.abs(t - 1.3 - i) < 1.35;
+      n.g.visible = z === 2 || (z === 0 && Math.abs(t - 1.3 - i) < 1.35);
       // cada piso brota de la bajante cuando le toca
       const k = Math.max(.001, tramo(t, i + .6, i + .92)); n.g.scale.set(k, 1, k); if (k < .01) n.g.visible = false;
       if (n.g.visible) n.mover(clamp((t - 1.06 - i) / .46), T);

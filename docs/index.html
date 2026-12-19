@@ -15,54 +15,136 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="./assets/index-BS8OVTiP.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CRW3pzJf.css">
+<link rel="icon" href="./logo.svg" type="image/svg+xml">
+  <script type="module" crossorigin src="./assets/index-DnwVaBzu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DPascQsD.css">
 </head>
 <body>
 <canvas id="escena" aria-hidden="true"></canvas>
 
+<header class="barra" id="barra">
+  <a class="logo" href="#inicio" aria-label="TuboLibre, ir al inicio"><img src="./logo.svg" alt="" width="59" height="52"><span>TUBOLIBRE<small>Plomería y destapes</small></span></a>
+  <nav class="menu" id="menu" aria-label="Secciones">
+    <a href="#servicios">Servicios</a><a href="#pasos">Cómo trabajamos</a><a href="#herramientas">Herramientas</a><a href="#zonas">Zonas</a><a href="#senales">Señales</a>
+  </nav>
+  <button class="abrir" id="abrir" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+  <div class="avance" aria-hidden="true"><i></i></div>
+</header>
+
 <main>
-  <section class="inicio" data-paso>
-    <div class="fijo">
-      <h1 class="marca" aria-label="TuboLibre"><span>TUBO</span><span>LIBRE</span></h1>
-    </div>
+  <section class="inicio" id="inicio" data-paso>
+    <svg class="remolino" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#8fe0fb" stroke-linecap="round">
+        <path stroke="#ff8c3a" stroke-width="46" d="M1010-40c20 190 130 300 480 330"/><path stroke="#ffb27a" stroke-width="12" d="M1060-40c20 160 130 250 430 276"/><path stroke="#1fb6ea" stroke-width="7" d="M975-40c10 220 150 350 515 382"/>
+        <path stroke="#ee5f00" stroke-width="60" d="M-40 640c240 10 260 190 560 190s420-70 620 110"/><path stroke="#d95400" stroke-width="13" d="M-40 690c220 10 270 170 560 176s400-50 560 74"/><path stroke="#1fb6ea" stroke-width="7" d="M-40 600c250 0 300 190 570 186s470-70 690 130"/>
+      </g>
+      <g fill="#1fb6ea"><circle cx="1180" cy="330" r="9"/><circle cx="1230" cy="372" r="5"/><circle cx="1010" cy="236" r="6"/><circle cx="250" cy="640" r="8"/><circle cx="318" cy="668" r="4"/><circle cx="1130" cy="742" r="7"/></g>
+    </svg>
+    <div class="fijo"><h1 class="marca" aria-label="TuboLibre"><span>TUBO</span><span>LIBRE</span></h1></div>
     <div class="fijo encima">
-      <p class="lema">Plomería y destapes en Quito y los valles</p>
+      <p class="lema">Destapamos <span class="solo-lector">cocinas, baños, cajas de revisión y terrazas</span><span class="rueda" id="rueda" aria-hidden="true"><b>cocinas</b></span> en Quito y los valles</p>
+      <a class="boton boton-inicio" href="#contacto">Contar mi problema</a>
     </div>
   </section>
 
-  <section class="nivel" data-paso>
+  <section class="nivel" id="servicios" data-paso style="--f:#ff6a00">
     <div class="fijo"><div class="texto">
       <h2>Terrazas</h2>
       <p>Con el sumidero tapado, la lluvia se queda empozada. Lo destapamos y el agua vuelve a bajar.</p>
+      <ul class="pistas"><li>Hojas y tierra en la rejilla</li><li>Humedad en el techo del piso de abajo</li></ul>
       <a class="enlace" data-donde="la terraza" href="https://wa.me/593988275501">Escribir por una terraza</a>
     </div></div>
   </section>
 
-  <section class="nivel" data-paso>
+  <section class="nivel" id="banos" data-paso style="--f:#c4ebf9">
     <div class="fijo"><div class="texto">
       <h2>Baños</h2>
       <p>El inodoro sube en vez de bajar, o la ducha ya no traga. Destapamos la tubería del baño.</p>
+      <ul class="pistas"><li>Burbujas al bajar la palanca</li><li>Agua en los pies al ducharse</li></ul>
       <a class="enlace" data-donde="el baño" href="https://wa.me/593988275501">Escribir por un baño</a>
     </div></div>
   </section>
 
-  <section class="nivel" data-paso>
+  <section class="nivel" id="cocina" data-paso style="--f:#ff6a00">
     <div class="fijo"><div class="texto">
       <h2>Cocina</h2>
       <p>La grasa se enfría, se pega al tubo y lo va cerrando. La sacamos para que el fregadero trague otra vez.</p>
+      <ul class="pistas"><li>El fregadero se vacía cada vez más lento</li><li>Mal olor aunque esté limpio</li></ul>
       <a class="enlace" data-donde="la cocina" href="https://wa.me/593988275501">Escribir por una cocina</a>
     </div></div>
   </section>
 
-  <section class="nivel" data-paso>
+  <section class="nivel oscuro" id="cajas" data-paso style="--f:#0b2440">
     <div class="fijo"><div class="texto">
       <h2>Cajas de revisión</h2>
       <p>Aquí llega el agua de toda la casa. Cuando la caja se tapa, el agua se regresa por los desagües.</p>
+      <ul class="pistas"><li>Varios desagües fallan a la vez</li><li>Sale agua por la tapa del patio</li></ul>
       <a class="enlace" data-donde="la caja de revisión" href="https://wa.me/593988275501">Escribir por una caja de revisión</a>
     </div></div>
   </section>
+
+  <div class="cuerpo">
+    <section class="comparar" id="comparar" aria-labelledby="t-comparar">
+      <img src="./img/limpio.webp" alt="Interior de una tubería limpia, con el agua corriendo" loading="lazy">
+      <img class="antes" src="./img/tapado.webp" alt="Interior de la misma tubería cubierta de grasa" loading="lazy">
+      <h2 id="t-comparar">Así se ve el tubo por dentro</h2>
+      <span class="etiqueta izq" aria-hidden="true">Tapado</span><span class="etiqueta der" aria-hidden="true">Libre</span>
+      <div class="corte" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
+      <input type="range" min="0" max="100" value="80" aria-label="Comparar tubería tapada y limpia">
+    </section>
+
+    <section class="pasos" id="pasos">
+      <h2>Cómo trabajamos</h2>
+      <div class="tuberia" aria-hidden="true"><i></i><b></b></div>
+      <ol>
+        <li><h3>Escriba</h3><p>Mande por WhatsApp una foto o un audio de lo que pasa, y en qué sector está.</p></li>
+        <li><h3>Revisamos</h3><p>Vamos a ver dónde está el tapón y le decimos qué hay que hacer.</p></li>
+        <li><h3>Destapamos</h3><p>Usamos la herramienta que pide cada tubería, sin romper de más.</p></li>
+        <li><h3>Probamos</h3><p>Dejamos correr el agua con usted delante, hasta que baje bien.</p></li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="nivel" id="herramientas" data-paso style="--f:#dff3fc">
+    <div class="fijo"><div class="texto">
+      <h2>Sonda eléctrica</h2>
+      <p>Un cable de acero que gira dentro del tubo, engancha el tapón y lo rompe.</p>
+      <dl><dt>Sirve para</dt><dd>Pelo, papel y trapos</dd><dt>Dónde</dt><dd>Baños y bajantes</dd></dl>
+    </div></div>
+  </section>
+  <section class="nivel" data-paso style="--f:#ff6a00">
+    <div class="fijo"><div class="texto">
+      <h2>Agua a presión</h2>
+      <p>La boquilla lanza los chorros hacia atrás: avanza sola y va lavando las paredes del tubo.</p>
+      <dl><dt>Sirve para</dt><dd>Grasa, lodo y sarro</dd><dt>Dónde</dt><dd>Cocinas y cajas de revisión</dd></dl>
+    </div></div>
+  </section>
+  <section class="nivel oscuro" data-paso style="--f:#0b2440">
+    <div class="fijo"><div class="texto">
+      <h2>Cámara de inspección</h2>
+      <p>Entra por la tubería y muestra en pantalla dónde está el daño antes de picar la pared.</p>
+      <dl><dt>Sirve para</dt><dd>Ubicar tapones y roturas</dd><dt>Dónde</dt><dd>Tuberías que no se ven</dd></dl>
+    </div></div>
+  </section>
+
+  <div class="cuerpo">
+    <section class="zonas" id="zonas" aria-label="Zonas de atención">
+      <a data-mensaje="Hola TuboLibre, necesito un destape. Estoy en Quito." href="https://wa.me/593988275501"><img src="./img/quito.webp" alt="Casas de Quito subiendo por la ladera, con iglesias del centro histórico" loading="lazy"><h2>Quito</h2><span>Pedir visita en Quito</span></a>
+      <a data-mensaje="Hola TuboLibre, necesito un destape. Estoy en los valles." href="https://wa.me/593988275501"><img src="./img/valle.webp" alt="Vista amplia del valle de los Chillos bajo las nubes" loading="lazy"><h2>Valles</h2><span>Pedir visita en los valles</span></a>
+    </section>
+
+    <section class="senales" id="senales">
+      <h2>¿Qué está pasando en su casa?</h2>
+      <div class="lista">
+        <details name="s" open><summary>El fregadero baja lento</summary><div><p>Casi siempre es grasa pegada al tubo. Si se atiende antes de que cierre del todo, es más fácil de sacar.</p><a class="enlace" data-mensaje="Hola TuboLibre, el fregadero baja lento.">Escribir por esto</a></div></details>
+        <details name="s"><summary>El inodoro sube en vez de bajar</summary><div><p>No vuelva a bajar la palanca: puede rebosar. Cierre la llave de paso y escríbanos.</p><a class="enlace" data-mensaje="Hola TuboLibre, el inodoro sube en vez de bajar.">Escribir por esto</a></div></details>
+        <details name="s"><summary>Sale mal olor por los desagües</summary><div><p>Puede ser un sifón seco o restos acumulados. Pruebe echando agua; si el olor sigue, hay que revisar la tubería.</p><a class="enlace" data-mensaje="Hola TuboLibre, sale mal olor por los desagües.">Escribir por esto</a></div></details>
+        <details name="s"><summary>Suenan burbujas en la tubería</summary><div><p>El aire no encuentra salida porque algo está cerrando el paso. Suele ser el aviso antes del tapón.</p><a class="enlace" data-mensaje="Hola TuboLibre, suenan burbujas en la tubería.">Escribir por esto</a></div></details>
+        <details name="s"><summary>El agua se regresa en varios lados a la vez</summary><div><p>Apunta a la caja de revisión o a la tubería principal. Evite usar agua hasta que la revisemos.</p><a class="enlace" data-mensaje="Hola TuboLibre, el agua se regresa en varios lados a la vez.">Escribir por esto</a></div></details>
+        <details name="s"><summary>La terraza se empoza cuando llueve</summary><div><p>Retire las hojas de la rejilla. Si el agua sigue sin bajar, el tapón está más adentro.</p><a class="enlace" data-mensaje="Hola TuboLibre, la terraza se empoza cuando llueve.">Escribir por esto</a></div></details>
+      </div>
+    </section>
+  </div>
 
   <section class="contacto" id="contacto" data-paso>
     <div class="fondo"></div>
@@ -81,11 +163,23 @@
         <label><input type="radio" name="zona" value="los valles"><span>Valles</span></label>
       </fieldset>
       <p class="mensaje" id="mensaje" aria-live="polite"></p>
-      <button type="submit">Abrir en WhatsApp</button>
+      <button class="boton" type="submit">Abrir en WhatsApp</button>
       <p class="numero">También puede llamar al <a href="tel:+593988275501">0988275501</a></p>
     </form>
   </section>
 </main>
+
+<footer class="pie">
+  <div class="tarjeta"><img src="./logo.svg" alt="Logo de TuboLibre" width="300" height="265"><p class="nombre">TUBOLIBRE<small>Plomería y destapes</small></p></div>
+  <nav aria-label="Pie de página">
+    <div><h3>Servicios</h3><a href="#servicios">Terrazas</a><a href="#banos">Baños</a><a href="#cocina">Cocina</a><a href="#cajas">Cajas de revisión</a></div>
+    <div><h3>Conozca más</h3><a href="#pasos">Cómo trabajamos</a><a href="#herramientas">Herramientas</a><a href="#zonas">Quito y valles</a><a href="#senales">Señales de un tapón</a></div>
+    <div><h3>Contacto</h3><a data-donde="" href="https://wa.me/593988275501">WhatsApp</a><a href="tel:+593988275501">0988275501</a></div>
+  </nav>
+  <p class="creditos">Fotos: <a href="https://commons.wikimedia.org/wiki/File:Quito_Panorama_of_the_historic_center_from_Casa_Bella_Vista_12.jpg">Quito, de Ymblanter</a> y <a href="https://commons.wikimedia.org/wiki/File:El_Valle_de_los_Chillos_Quito.jpg">valle de los Chillos, de Josuadaniel</a>, recortadas, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>. Las imágenes 3D son ilustraciones.</p>
+</footer>
+
+<aside class="riel" id="riel" aria-hidden="true"><div class="cano"><i></i></div><ol><li>Terraza</li><li>Baño</li><li>Cocina</li><li>Caja</li></ol></aside>
 
 <nav class="telefono" id="telefono" aria-label="Contacto">
   <a class="llamar" href="tel:+593988275501" aria-label="Llamar al 0988275501">
