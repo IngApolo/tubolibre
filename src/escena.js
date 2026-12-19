@@ -35,17 +35,16 @@ export function iniciar() {
   baj.add(anillo(bajante.ruta, .999, .52, .25));
   for (let y = Y_HEROE - 2.6; y > yFin + 1; y -= 3.5) if (!PISOS.some(p => Math.abs(y - (p - 2.9)) < 1)) baj.add(cil(.5, .5, .22, M.marino, V(0, y), 48));
 
-  const niveles = [terraza, bano, cocina, revision].map((hacer, i) => {
-    const g = new THREE.Group(); g.rotation.y = GIRO * (i + 1); esc.add(g); return { g, mover: hacer(g, PISOS[i]) };
+  const niveles = [], pendientes = [terraza, bano, cocina, revision].map((hacer, i) => () => {
+    const g = new THREE.Group(); g.rotation.y = GIRO * (i + 1); niveles.push({ g, mover: hacer(g, PISOS[i]) }); esc.add(g);
   });
 
   // Herramientas: viven lejos de la casa y entran con su sección
   const X_TALLER = 80, taller = [];
   const armarTaller = () => {
     const tx = new THREE.TextureLoader().load('./img/tapado.webp'); tx.colorSpace = THREE.SRGBColorSpace;
-    [sonda(), boquilla(), camara(tx)].forEach(h => { h.g.position.x = X_TALLER; h.g.visible = false; esc.add(h.g); taller.push(h); });
+    return [sonda, boquilla, () => camara(tx)].map(hacer => () => { const h = hacer(); h.g.position.x = X_TALLER; h.g.visible = false; esc.add(h.g); taller.push(h); });
   };
-  armarTaller();
   // 0: la casa, 1: herramientas, 2: casa completa. El cambio ocurre con el 3D tapado
   const zona = t => t < 4.8 ? 0 : t < 7.8 ? 1 : 2;
   const tapas = [...document.querySelectorAll('.cuerpo')];
@@ -149,5 +148,8 @@ export function iniciar() {
 
   armar(); t = leer();
   addEventListener('resize', armar); addEventListener('load', armar); document.fonts?.ready.then(armar);
+  pendientes.push(...armarTaller());
+  const construir = () => { pendientes.shift()(); if (pendientes.length) setTimeout(construir, 60); };
+  setTimeout(construir, 60);
   r.setAnimationLoop(dibujar); requestAnimationFrame(() => lienzo.classList.add('lista'));
 }
